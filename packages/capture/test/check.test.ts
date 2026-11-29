@@ -14,7 +14,7 @@ const DEVICES = `Devices:
  DE pulse           Pulse audio output
  D  x11grab         X11 screen capture, using XCB
 `;
-const ENCODERS = " V....D libx264              libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (codec h264)\\n";
+const ENCODERS = " V....D libx264              libx264 H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10 (codec h264)\n";
 
 function runner(map: Record<string, string>): Runner {
   return async (_cmd, args) => {
@@ -28,8 +28,8 @@ describe("ffmpeg feature detection", () => {
     expect(hasDevice(DEVICES, "x11grab")).toBe(true);
     expect(hasDevice(DEVICES, "pulse")).toBe(true);
     expect(hasDevice(DEVICES, "gdigrab")).toBe(false);
-    expect(hasFilter(" ... ddagrab           |->V       Grab Windows Desktop images using Desktop Duplication API\\n", "ddagrab")).toBe(true);
-    expect(hasFilter(" ... gfxcapture        |->V       Capture\\n", "ddagrab")).toBe(false);
+    expect(hasFilter(" ... ddagrab           |->V       Grab Windows Desktop images using Desktop Duplication API\n", "ddagrab")).toBe(true);
+    expect(hasFilter(" ... gfxcapture        |->V       Capture\n", "ddagrab")).toBe(false);
   });
 });
 
@@ -71,14 +71,14 @@ describe("checkCapture", () => {
   });
 
   it("flags an ffmpeg without x11grab or H.264", async () => {
-    const result = await checkCapture("linux", { env: { ...ffmpegEnv, DISPLAY: ":0" }, run: runner({ "-devices": " DE alsa  ALSA\\n", "-encoders": "" }) });
+    const result = await checkCapture("linux", { env: { ...ffmpegEnv, DISPLAY: ":0" }, run: runner({ "-devices": " DE alsa  ALSA\n", "-encoders": "" }) });
     expect(result.problems).toHaveLength(2);
   });
 
   it("on macOS, fails when no screen is listed and always gives the permission hint", async () => {
     const result = await checkCapture("darwin", {
       env: ffmpegEnv,
-      run: runner({ "-devices": " D  avfoundation    AVFoundation input device\\n", "-encoders": ENCODERS, "-f": "" }),
+      run: runner({ "-devices": " D  avfoundation    AVFoundation input device\n", "-encoders": ENCODERS, "-f": "" }),
     });
     expect(result.problems).toEqual(["ffmpeg lists no screens to capture"]);
     expect(result.hints.join(" ")).toMatch(/Screen Recording/);
@@ -87,7 +87,7 @@ describe("checkCapture", () => {
   it("on Windows, accepts gdigrab alone with a hint about ddagrab", async () => {
     const result = await checkCapture("win32", {
       env: ffmpegEnv,
-      run: runner({ "-devices": " D  dshow   DirectShow capture\\n D  gdigrab  GDI API Windows frame grabber\\n", "-encoders": ENCODERS, "-filters": "" }),
+      run: runner({ "-devices": " D  dshow   DirectShow capture\n D  gdigrab  GDI API Windows frame grabber\n", "-encoders": ENCODERS, "-filters": "" }),
     });
     expect(result.ok).toBe(true);
     expect(result.hints.join(" ")).toMatch(/no ddagrab/);
@@ -99,10 +99,10 @@ describe("capture helpers", () => {
     expect(looksLikeMacPermissionError("[AVFoundation indev @ 0x1] Failed to create AV capture input device: Cannot use Capture screen 0")).toBe(true);
     expect(
       looksLikeMacPermissionError(
-        "[AVFoundation indev @ 0x1] Video device not found\\n[in#0 @ 0x2] Error opening input: Input/output error\\nError opening input file Capture screen 0:none.",
+        "[AVFoundation indev @ 0x1] Video device not found\n[in#0 @ 0x2] Error opening input: Input/output error\nError opening input file Capture screen 0:none.",
       ),
     ).toBe(true);
-    expect(looksLikeMacPermissionError("[AVFoundation indev @ 0x1] Video device not found\\nError opening input file 7:none.")).toBe(false);
+    expect(looksLikeMacPermissionError("[AVFoundation indev @ 0x1] Video device not found\nError opening input file 7:none.")).toBe(false);
     expect(looksLikeMacPermissionError("Conversion failed!")).toBe(false);
   });
 
