@@ -75,7 +75,9 @@ export async function checkCapture(platform: Platform = currentPlatform(), opts:
           : "Install Xvfb (`sudo apt install xvfb`) to record a private virtual display instead.",
       );
     } else if (isWaylandSession(env)) {
-      hints.push("Wayland session: only X11 apps running under XWayland appear; native Wayland windows record as black.");
+      hints.push(
+        "Wayland session: only XWayland windows can be listed and captured; native Wayland windows are unavailable to this X11 capture backend. To capture native apps, log in to an X11 session.",
+      );
     }
     if (!hasDevice(devicesText, "pulse") && !hasDevice(devicesText, "alsa")) hints.push("this ffmpeg has neither pulse nor alsa input, so the microphone cannot be recorded");
     if (!findExecutable("python3", platform, env)) hints.push("install python3 to record pointer positions and clicks next to the video");
